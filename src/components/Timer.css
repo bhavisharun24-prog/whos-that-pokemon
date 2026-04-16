@@ -1,0 +1,45 @@
+/* ============================================
+   Timer.css
+   ============================================ */
+
+.timer-wrapper {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.3s ease;
+}
+
+.timer-ring {
+  position: absolute;
+  top: 0; left: 0;
+}
+
+.timer-number {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--white-pure);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+  transition: color 0.3s ease;
+}
+
+/* Danger state - orange */
+.timer-wrapper.danger .timer-number {
+  color: #FFEEDD;
+}
+
+/* Urgent state (≤3s) - red + pulse */
+.timer-wrapper.urgent {
+  animation: timerPulse 0.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(255, 50, 50, 0.8));
+}
+
+.timer-wrapper.urgent .timer-number {
+  color: #FFE0E0;
+}

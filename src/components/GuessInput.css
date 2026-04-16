@@ -1,0 +1,113 @@
+/* ============================================
+   GuessInput.css - with autocomplete dropdown
+   ============================================ */
+.guess-container {
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+}
+
+.guess-form {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.guess-form.shake { animation: shake 0.5s ease; }
+
+.guess-input-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.97);
+  border: 2.5px solid rgba(26,26,26,0.15);
+  border-radius: var(--radius-full);
+  padding: 0 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.guess-input-wrapper:focus-within {
+  border-color: var(--red-primary);
+  box-shadow: 0 4px 20px var(--red-glow), 0 0 0 3px rgba(204,0,0,0.1);
+}
+
+.guess-form.wrong .guess-input-wrapper {
+  border-color: var(--red-primary);
+  background: rgba(255,230,230,0.97);
+  box-shadow: 0 4px 20px var(--red-glow);
+}
+
+.guess-icon { font-size: 1.1rem; flex-shrink: 0; opacity: 0.6; }
+
+.guess-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--dark-primary);
+  padding: 14px 0;
+  min-width: 0;
+}
+
+.guess-input::placeholder { color: rgba(26,26,26,0.35); font-weight: 400; }
+.guess-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.guess-btn { padding: 14px 28px; flex-shrink: 0; }
+.guess-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+/* ---- Autocomplete Dropdown ---- */
+.autocomplete-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.12);
+  border: 1px solid rgba(26,26,26,0.1);
+  overflow: hidden;
+  z-index: 100;
+  animation: fadeInUp 0.15s ease;
+}
+
+.autocomplete-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11px 18px;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background 0.12s ease;
+  text-align: left;
+  border-bottom: 1px solid rgba(26,26,26,0.05);
+}
+
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover, .autocomplete-item.active {
+  background: rgba(204,0,0,0.07);
+}
+
+.ac-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--dark-primary);
+}
+
+.ac-raw {
+  font-size: 0.75rem;
+  color: rgba(26,26,26,0.35);
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .guess-form { flex-direction: column; }
+  .guess-btn { width: 100%; }
+}

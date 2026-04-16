@@ -1,0 +1,152 @@
+/* ============================================
+   NameEntry.css
+   ============================================ */
+
+.name-entry-screen {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  justify-content: center;
+}
+
+.name-entry-card {
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: center;
+}
+
+/* Mini Pokeball decoration */
+.name-pokeball {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid var(--dark-primary);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 24px var(--red-glow), 0 0 0 2px white, 0 0 0 6px var(--dark-primary);
+  margin-bottom: 4px;
+  animation: spin-slow 6s linear infinite;
+}
+
+.npb-top { position: absolute; top:0; left:0; width:100%; height:50%; background: linear-gradient(135deg, var(--red-light), var(--red-primary)); }
+.npb-bottom { position: absolute; bottom:0; left:0; width:100%; height:50%; background: var(--white-soft); }
+.npb-band { position: absolute; top:50%; left:0; transform:translateY(-50%); width:100%; height:8px; background: var(--dark-primary); z-index:2; }
+.npb-center { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:20px; height:20px; background:white; border-radius:50%; border:3px solid var(--dark-primary); z-index:3; }
+
+.name-entry-title {
+  font-size: 1.8rem;
+  color: var(--dark-primary);
+  letter-spacing: -0.5px;
+}
+
+.name-entry-sub {
+  color: rgba(26,26,26,0.5);
+  font-size: 0.9rem;
+  margin-top: -6px;
+}
+
+/* Form */
+.name-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.name-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--white-soft);
+  border: 2.5px solid rgba(26, 26, 26, 0.15);
+  border-radius: var(--radius-full);
+  padding: 0 18px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.name-input-wrapper:focus-within {
+  border-color: var(--red-primary);
+  box-shadow: 0 4px 20px var(--red-glow), 0 0 0 3px rgba(204,0,0,0.1);
+}
+
+.name-input-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.name-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--dark-primary);
+  padding: 14px 0;
+}
+
+.name-input::placeholder {
+  color: rgba(26, 26, 26, 0.35);
+  font-weight: 400;
+}
+
+/* Suggestions */
+.name-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.suggestions-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(26,26,26,0.45);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.suggestion-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestion-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(204, 0, 0, 0.08);
+  color: var(--red-dark);
+  border: 1px solid rgba(204, 0, 0, 0.2);
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.suggestion-pill:hover {
+  background: var(--red-primary);
+  color: white;
+  border-color: var(--red-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px var(--red-glow);
+}
+
+/* Actions */
+.name-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.name-actions .btn {
+  width: 100%;
+}
