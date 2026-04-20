@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  fetchPokemon, getRandomPokemonId, prefetchPokemon,
+  fetchPokemon, getRandomPokemonId, prefetchPokemon, preloadImage,
   saveScore, getLeaderboard, fetchAllPokemonNames, getRandomIdForFilter
 } from './api';
 import PokemonCard from './components/PokemonCard';
@@ -59,7 +59,11 @@ export default function App() {
     const id = getNextId();
     try {
       const pokemon = await fetchPokemon(id);
+      // Wait for the image to fully load before showing the game screen
+      // so there is zero pop/lag when the card appears.
+      if (pokemon.image) await preloadImage(pokemon.image);
       setPokemon(pokemon);
+      // Fire-and-forget prefetch for the NEXT round
       prefetchPokemon(getNextId());
       setTimerKey(k => k + 1);
       setTimerActive(true);

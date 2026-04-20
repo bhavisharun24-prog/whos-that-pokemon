@@ -41,6 +41,8 @@ export default function PokemonCard({ pokemon, isRevealed, guessResult, revealMe
           alt={isRevealed ? pokemon.name : 'Unknown Pokemon'}
           className="pokemon-image"
           draggable={false}
+          loading="eager"
+          decoding="sync"
         />
       </div>
 

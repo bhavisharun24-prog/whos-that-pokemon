@@ -44,7 +44,11 @@ export function formatDisplayName(rawName) {
   return rawName.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
+const POKEMON_CACHE = new Map();
+
 export async function fetchPokemon(id) {
+  if (POKEMON_CACHE.has(id)) return POKEMON_CACHE.get(id);
+
   const [pokemonRes, speciesRes] = await Promise.all([
     fetch(`${BASE_URL}/pokemon/${id}`),
     fetch(`${BASE_URL}/pokemon-species/${id}`)
@@ -59,7 +63,7 @@ export async function fetchPokemon(id) {
     pokemon.sprites?.other?.dream_world?.front_default ||
     pokemon.sprites?.front_default;
 
-  return {
+  const data = {
     id: pokemon.id,
     name: formatDisplayName(pokemon.name),
     nameRaw: pokemon.name,
@@ -68,12 +72,32 @@ export async function fetchPokemon(id) {
     category,
     types: pokemon.types.map(t => t.type.name),
   };
+
+  POKEMON_CACHE.set(id, data);
+  return data;
 }
 
-export function prefetchPokemon(id) {
-  fetch(`${BASE_URL}/pokemon/${id}`).catch(() => {});
-  fetch(`${BASE_URL}/pokemon-species/${id}`).catch(() => {});
+/** Preloads an image URL into the browser cache. Returns a promise. */
+export function preloadImage(url) {
+  return new Promise((resolve) => {
+    if (!url) return resolve();
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = resolve; // resolve even on error so game never stalls
+    img.src = url;
+  });
 }
+
+/** Fetches Pokémon data AND preloads its image into the browser cache. */
+export async function prefetchPokemon(id) {
+  try {
+    const data = await fetchPokemon(id);
+    if (data.image) await preloadImage(data.image);
+  } catch (err) {
+    console.error('Prefetch failed', err);
+  }
+}
+
 
 export async function fetchAllPokemonNames() {
   const res = await fetch(`${BASE_URL}/pokemon?limit=1025&offset=0`);
