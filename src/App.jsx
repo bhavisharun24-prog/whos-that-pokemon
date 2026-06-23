@@ -39,6 +39,7 @@ export default function App() {
 
   const isRevealedRef   = useRef(false);
   const activeFilterRef = useRef(DEFAULT_FILTER);
+  const prefetchQueueRef = useRef([]);
 
   // On mount: load leaderboard + all pokemon names for autocomplete
   useEffect(() => {
@@ -48,6 +49,18 @@ export default function App() {
     fetchAllPokemonNames().then(setNames).catch(console.error);
   }, []);
 
+  // Pre-fill the prefetch queue when the home filter changes
+  useEffect(() => {
+    if (gameState === GAME_STATES.HOME) {
+      prefetchQueueRef.current = [];
+      for (let i = 0; i < 3; i++) {
+        const nextId = getRandomIdForFilter(homeFilter);
+        prefetchQueueRef.current.push(nextId);
+        prefetchPokemon(nextId);
+      }
+    }
+  }, [homeFilter, gameState]);
+
   const getNextId = useCallback(() => getRandomIdForFilter(activeFilterRef.current), []);
 
   const loadPokemon = useCallback(async () => {
@@ -56,15 +69,35 @@ export default function App() {
     setGuessResult(null);
     setIsTimeUp(false);
     isRevealedRef.current = false;
-    const id = getNextId();
+    
+    let id;
+    if (prefetchQueueRef.current.length > 0) {
+      id = prefetchQueueRef.current.shift();
+    } else {
+      id = getNextId();
+    }
+
+    // Refill the queue for multiple rounds pipelining
+    while (prefetchQueueRef.current.length < 3) {
+      let nextId;
+      let attempts = 0;
+      do {
+        nextId = getNextId();
+        attempts++;
+      } while (
+        attempts < 10 &&
+        (prefetchQueueRef.current.includes(nextId) || nextId === id)
+      );
+      prefetchQueueRef.current.push(nextId);
+      prefetchPokemon(nextId);
+    }
+
     try {
       const pokemon = await fetchPokemon(id);
       // Wait for the image to fully load before showing the game screen
       // so there is zero pop/lag when the card appears.
       if (pokemon.image) await preloadImage(pokemon.image);
       setPokemon(pokemon);
-      // Fire-and-forget prefetch for the NEXT round
-      prefetchPokemon(getNextId());
       setTimerKey(k => k + 1);
       setTimerActive(true);
       setGameState(GAME_STATES.PLAYING);

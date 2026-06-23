@@ -45,47 +45,61 @@ export function formatDisplayName(rawName) {
 }
 
 const POKEMON_CACHE = new Map();
+const IMAGE_CACHE = new Map();
 
 export async function fetchPokemon(id) {
-  if (POKEMON_CACHE.has(id)) return POKEMON_CACHE.get(id);
+  if (POKEMON_CACHE.has(id)) return await POKEMON_CACHE.get(id);
 
-  const [pokemonRes, speciesRes] = await Promise.all([
-    fetch(`${BASE_URL}/pokemon/${id}`),
-    fetch(`${BASE_URL}/pokemon-species/${id}`)
-  ]);
-  if (!pokemonRes.ok || !speciesRes.ok) throw new Error(`Failed to fetch Pokemon #${id}`);
-  const [pokemon, species] = await Promise.all([pokemonRes.json(), speciesRes.json()]);
+  const fetchPromise = (async () => {
+    const [pokemonRes, speciesRes] = await Promise.all([
+      fetch(`${BASE_URL}/pokemon/${id}`),
+      fetch(`${BASE_URL}/pokemon-species/${id}`)
+    ]);
+    if (!pokemonRes.ok || !speciesRes.ok) throw new Error(`Failed to fetch Pokemon #${id}`);
+    const [pokemon, species] = await Promise.all([pokemonRes.json(), speciesRes.json()]);
 
-  const genusEntry = species.genera.find(g => g.language.name === 'en');
-  const category = genusEntry ? genusEntry.genus : 'Unknown Pokémon';
-  const image =
-    pokemon.sprites?.other?.['official-artwork']?.front_default ||
-    pokemon.sprites?.other?.dream_world?.front_default ||
-    pokemon.sprites?.front_default;
+    const genusEntry = species.genera.find(g => g.language.name === 'en');
+    const category = genusEntry ? genusEntry.genus : 'Unknown Pokémon';
+    const image =
+      pokemon.sprites?.other?.['official-artwork']?.front_default ||
+      pokemon.sprites?.other?.dream_world?.front_default ||
+      pokemon.sprites?.front_default;
 
-  const data = {
-    id: pokemon.id,
-    name: formatDisplayName(pokemon.name),
-    nameRaw: pokemon.name,
-    image,
-    generation: formatGeneration(species.generation.name),
-    category,
-    types: pokemon.types.map(t => t.type.name),
-  };
+    return {
+      id: pokemon.id,
+      name: formatDisplayName(pokemon.name),
+      nameRaw: pokemon.name,
+      image,
+      generation: formatGeneration(species.generation.name),
+      category,
+      types: pokemon.types.map(t => t.type.name),
+    };
+  })();
 
-  POKEMON_CACHE.set(id, data);
-  return data;
+  POKEMON_CACHE.set(id, fetchPromise);
+  
+  try {
+    return await fetchPromise;
+  } catch (err) {
+    POKEMON_CACHE.delete(id);
+    throw err;
+  }
 }
 
 /** Preloads an image URL into the browser cache. Returns a promise. */
 export function preloadImage(url) {
-  return new Promise((resolve) => {
-    if (!url) return resolve();
+  if (!url) return Promise.resolve();
+  if (IMAGE_CACHE.has(url)) return IMAGE_CACHE.get(url);
+
+  const promise = new Promise((resolve) => {
     const img = new Image();
     img.onload = resolve;
     img.onerror = resolve; // resolve even on error so game never stalls
     img.src = url;
   });
+  
+  IMAGE_CACHE.set(url, promise);
+  return promise;
 }
 
 /** Fetches Pokémon data AND preloads its image into the browser cache. */
